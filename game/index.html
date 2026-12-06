@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wordspire — stack words, raise a tower</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="wind" aria-hidden="true"></canvas>
+<main id="app">
+  <header id="hud">
+    <div class="hud-left">
+      <div id="game-title">WORDSPIRE</div>
+      <div id="mode-label">CLIMB</div>
+    </div>
+    <div class="hud-mid">
+      <div class="hud-stat"><span class="hud-label">SCORE</span><span id="score">0</span></div>
+      <div class="hud-stat"><span class="hud-label">COMBO</span><span id="combo">x1</span></div>
+      <div class="hud-stat"><span class="hud-label">FLOOR</span><span id="floor">1 / 10</span></div>
+      <div class="hud-stat"><span class="hud-label">BEST</span><span id="best">0</span></div>
+    </div>
+    <div class="hud-right">
+      <div id="mistakes" title="Mistakes left"></div>
+      <button id="sound-btn" type="button" title="Toggle sound">SOUND ON</button>
+    </div>
+  </header>
+
+  <section id="tower-wrap">
+    <div id="gust-banner" class="hidden"></div>
+    <div id="tower" aria-label="Your word tower"></div>
+    <div id="ground"><span id="seed-label"></span></div>
+  </section>
+
+  <section id="panel">
+    <div id="feedback">Chain words: each new word must start with the last letter of the word below it.</div>
+    <div id="rack" aria-label="Letter rack"></div>
+    <div id="controls">
+      <input id="word-input" type="text" autocomplete="off" autocapitalize="characters"
+        spellcheck="false" maxlength="12" placeholder="TYPE A WORD">
+      <button id="submit-btn" type="button">STACK IT</button>
+      <button id="clear-btn" type="button" title="Clear the word">CLEAR</button>
+    </div>
+    <div id="mode-row">
+      <button class="mode-btn" type="button" data-mode="climb">CLIMB &middot; 10 FLOORS</button>
+      <button class="mode-btn" type="button" data-mode="endless">ENDLESS</button>
+      <button class="mode-btn" type="button" data-mode="daily">DAILY</button>
+      <button id="howto-btn" type="button">HOW TO PLAY</button>
+    </div>
+  </section>
+
+  <div id="overlay" class="hidden"></div>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

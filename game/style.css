@@ -1,0 +1,128 @@
+/* Wordspire — a tower built out of words, under a night sky.
+   Every visual here is CSS or canvas. No pictures, no network. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+  color: #f4ead5;
+  background: linear-gradient(180deg, #0a0f2e 0%, #1a2350 42%, #3c2b5e 72%, #6e3a5c 100%);
+  overflow: hidden;
+}
+#wind { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+#app { position: relative; z-index: 1; height: 100%; max-width: 1100px; margin: 0 auto;
+  padding: 10px 18px 14px; display: flex; flex-direction: column; }
+
+/* ---------- top bar ---------- */
+#hud { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 14px; background: rgba(8, 12, 34, .72); border: 2px solid #8a6d3b;
+  border-radius: 12px; box-shadow: 0 4px 0 rgba(0, 0, 0, .35); }
+#game-title { font-size: 30px; font-weight: 900; letter-spacing: 4px; color: #ffd76a;
+  text-shadow: 0 2px 0 #7a4d00, 0 0 18px rgba(255, 215, 106, .55); }
+#mode-label { font-size: 12px; letter-spacing: 3px; color: #9fd8ff; font-weight: 700; }
+.hud-mid { display: flex; gap: 22px; }
+.hud-stat { display: flex; flex-direction: column; align-items: center; min-width: 64px; }
+.hud-label { font-size: 11px; letter-spacing: 2px; color: #c9b48a; }
+#score, #combo, #floor, #best { font-size: 22px; font-weight: 900; color: #fff; }
+#combo.hot { color: #ff9d5c; }
+.hud-right { display: flex; align-items: center; gap: 10px; }
+#mistakes { font-size: 20px; letter-spacing: 2px; }
+button { font-family: inherit; cursor: pointer; border: none; border-radius: 8px;
+  font-weight: 800; color: #241a08; background: #ffd76a; padding: 8px 12px; font-size: 13px;
+  box-shadow: 0 3px 0 #a67c1e; }
+button:hover { filter: brightness(1.08); }
+button:active { transform: translateY(2px); box-shadow: 0 1px 0 #a67c1e; }
+#sound-btn { background: #9fd8ff; box-shadow: 0 3px 0 #4a7ba6; }
+
+/* ---------- tower ---------- */
+#tower-wrap { flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: flex-end; min-height: 0; padding-top: 6px; }
+#gust-banner { width: 100%; max-width: 660px; text-align: center; font-size: 17px; font-weight: 800;
+  color: #1a1206; background: linear-gradient(90deg, #7fd4ff, #ffd76a, #7fd4ff);
+  border-radius: 10px; padding: 8px 12px; margin-bottom: 8px;
+  box-shadow: 0 0 18px rgba(127, 212, 255, .7); }
+#gust-banner.hidden, .hidden { display: none !important; }
+#tower { display: flex; flex-direction: column-reverse; align-items: center;
+  width: 100%; max-width: 560px; }
+.floor { width: 100%; max-width: 520px; height: 44px; display: flex; align-items: center;
+  justify-content: center; gap: 10px; position: relative;
+  background: repeating-linear-gradient(90deg, #8a6b4a 0 46px, #7a5c3e 46px 48px),
+    linear-gradient(180deg, #a08055, #7a5c3e);
+  border: 2px solid #5d4126; border-bottom: none; border-radius: 6px 6px 0 0;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .18), inset 0 -3px 0 rgba(0, 0, 0, .25); }
+.floor .word { font-size: 26px; font-weight: 900; letter-spacing: 6px; color: #fff8e6;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .55); }
+.floor .floor-no { position: absolute; left: 10px; font-size: 12px; font-weight: 800;
+  color: #e8d9b0; background: rgba(0, 0, 0, .35); border-radius: 6px; padding: 2px 7px; }
+.floor .floor-pts { position: absolute; right: 10px; font-size: 13px; font-weight: 800; color: #ffe9a8; }
+.floor.top { border-top: 3px solid #ffd76a;
+  box-shadow: 0 0 16px rgba(255, 215, 106, .45), inset 0 2px 0 rgba(255, 255, 255, .18); }
+.floor.seed { background: repeating-linear-gradient(90deg, #6b7f9e 0 46px, #5a6d89 46px 48px),
+  linear-gradient(180deg, #7e93b5, #5a6d89); }
+#spire-cap { text-align: center; font-size: 30px; line-height: 1; color: #ffd76a;
+  text-shadow: 0 0 14px rgba(255, 215, 106, .9); }
+#spire-flag { text-align: center; font-size: 13px; font-weight: 900; letter-spacing: 3px; color: #ffd76a; }
+#ground { width: 100%; max-width: 600px; height: 26px; border-radius: 8px 8px 0 0;
+  background: linear-gradient(180deg, #4c5a3a, #33402a); border: 2px solid #26301f;
+  display: flex; align-items: center; justify-content: center; }
+#seed-label { font-size: 12px; letter-spacing: 2px; color: #cfe3b0; font-weight: 700; }
+
+/* ---------- bottom panel ---------- */
+#panel { padding-top: 10px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+#feedback { min-height: 26px; font-size: 17px; font-weight: 700; text-align: center; color: #ffe9a8; }
+#feedback.bad { color: #ff9d9d; }
+#feedback.good { color: #9fe8a9; }
+#rack { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; min-height: 46px; }
+.tile { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 900; color: #241a08; cursor: pointer; user-select: none;
+  background: linear-gradient(180deg, #ffe9a8, #f2c94c); border-radius: 8px;
+  border: 2px solid #a67c1e; box-shadow: 0 3px 0 #a67c1e; }
+.tile:hover { filter: brightness(1.1); }
+.tile.required { background: linear-gradient(180deg, #bfe9ff, #7fd4ff); border-color: #2f6d9e;
+  box-shadow: 0 3px 0 #2f6d9e, 0 0 12px rgba(127, 212, 255, .8); }
+.tile.wide { width: auto; padding: 0 10px; font-size: 15px; }
+#controls { display: flex; gap: 8px; }
+#word-input { font-family: inherit; font-size: 22px; font-weight: 900; letter-spacing: 4px;
+  text-transform: uppercase; text-align: center; color: #241a08; background: #fff8e6;
+  border: 3px solid #8a6d3b; border-radius: 10px; padding: 8px 10px; width: 300px; outline: none; }
+#word-input:focus { border-color: #ffd76a; box-shadow: 0 0 12px rgba(255, 215, 106, .6); }
+#submit-btn { font-size: 16px; padding: 8px 18px; background: #9fe8a9; box-shadow: 0 3px 0 #4a8a52; }
+#clear-btn { background: #d8cdb4; box-shadow: 0 3px 0 #8a7f63; }
+#mode-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.mode-btn { background: #c9b8e8; box-shadow: 0 3px 0 #6f5a9e; }
+.mode-btn.active { background: #ffd76a; box-shadow: 0 3px 0 #a67c1e; }
+#howto-btn { background: #9fd8ff; box-shadow: 0 3px 0 #4a7ba6; }
+
+/* ---------- overlay cards ---------- */
+#overlay { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center;
+  justify-content: center; background: rgba(5, 8, 26, .78); padding: 16px; }
+.card { max-width: 620px; width: 100%; background: linear-gradient(180deg, #232c5e, #141a3d);
+  border: 3px solid #ffd76a; border-radius: 16px; padding: 26px 28px; text-align: center;
+  box-shadow: 0 0 40px rgba(255, 215, 106, .25); }
+.card h1 { font-size: 44px; letter-spacing: 6px; color: #ffd76a; margin-bottom: 4px;
+  text-shadow: 0 3px 0 #7a4d00; }
+.card h2 { font-size: 26px; color: #fff; margin-bottom: 10px; }
+.card .tagline { font-size: 16px; color: #c9b48a; margin-bottom: 14px; }
+.card .rules { text-align: left; font-size: 16px; line-height: 1.65; margin: 0 auto 16px; max-width: 520px; }
+.card .rules b { color: #ffd76a; }
+.card .stars { font-size: 40px; color: #ffd76a; letter-spacing: 6px; margin: 6px 0; }
+.card .big-score { font-size: 30px; font-weight: 900; color: #fff; margin: 6px 0 14px; }
+.card .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.card .btn-row button { font-size: 16px; padding: 10px 20px; }
+.card .fine { font-size: 13px; color: #9d94c4; margin-top: 14px; }
+
+/* ---------- screenshot staging: compact cards that leave the tower visible ---------- */
+#overlay.cover-mode { align-items: flex-start; padding-top: 84px;
+  background: rgba(5, 8, 26, .45); }
+#overlay.cover-mode .card { max-width: 560px; padding: 16px 22px; }
+#overlay.cover-mode .card h1 { font-size: 32px; margin-bottom: 2px; }
+#overlay.cover-mode .card .tagline { margin-bottom: 8px; }
+#overlay.cover-mode .card .rules { font-size: 14px; line-height: 1.5; margin-bottom: 10px; }
+#overlay.cover-mode .card .btn-row, #overlay.cover-mode .card .fine { display: none; }
+#overlay.win-mode { align-items: flex-end; padding-bottom: 4px;
+  background: rgba(5, 8, 26, .45); }
+#overlay.win-mode .card { max-width: 520px; padding: 12px 20px; }
+#overlay.win-mode .card h2 { font-size: 22px; margin-bottom: 2px; }
+#overlay.win-mode .card .stars { font-size: 30px; margin: 2px 0; }
+#overlay.win-mode .card .big-score { font-size: 24px; margin: 2px 0 6px; }
+#overlay.win-mode .card .tagline { margin-bottom: 6px; }
+#overlay.win-mode .card .btn-row button { font-size: 14px; padding: 7px 16px; }
